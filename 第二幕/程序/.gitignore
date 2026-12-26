@@ -1,0 +1,5 @@
+work/
+门/out/
+门/*.npy
+门/steel.png
+__pycache__/
