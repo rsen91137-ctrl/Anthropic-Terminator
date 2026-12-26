@@ -50,10 +50,10 @@ def glyphmap(t,g):                                                           # b
 COLD=F32([1.,.90,.74]); HOT=F32([.10,.10,1.])
 def steel(t,base=1.,band=.6,flash=0.,exp=.62,star=1.,seed=None):
     a=layer('S',t); y=(a[...,0]*base+a[...,1]*band+a[...,2]*flash)*exp; g=G.film(np.repeat(y[...,None],3,2),1.); return G.finish(g,y,bloom=.5,star=G.glints(y,2.6,3,44)*star if star else None,seed=seed if seed is not None else t,grain=.011)
-def lamps(t,g,k1=0.,k2=0.,col=COLD,cold=.62):
+def lamps(t,g,k1=0.,k2=0.,col=COLD,cold=.62,wh=(.9,.75),gl=1.):             # wh: how early and how far a red letter burns out to white; gl: size of its glow
     a=layer('L',t); c=a[...,2]*cold*glyphmap(t,g)[None]; k=a[...,0]*k1+a[...,1]*k2; h=np.clip(c-.4,0,4); hk=np.clip(k-.4,0,4)
-    c=c+G.blur(h,7)*.38+G.blur(h,30,None,3)*.24+G.blur(h,90,None,8)*.10; k=k+G.blur(hk,12,None,2)*.28+G.blur(hk,60,None,6)*.24
-    w=np.clip(c-.9,0,1)[...,None]*.75 if col is HOT else 0.; C_=1-np.exp(-1.7*c[...,None]*(col*F32([1.2,1.1,1.])*(1-w)+w*F32([.75,.78,1.]))); K_=1-np.exp(-1.5*k[...,None]*F32([.045,.42,1.35])); return C_,K_
+    c=c+(G.blur(h,7)*.38+G.blur(h,30,None,3)*.24+G.blur(h,90,None,8)*.10)*gl; k=k+G.blur(hk,12,None,2)*.28+G.blur(hk,60,None,6)*.24
+    w=np.clip(c-wh[0],0,1)[...,None]*wh[1] if col is HOT else 0.; C_=1-np.exp(-1.7*c[...,None]*(col*F32([1.2,1.1,1.])*(1-w)+w*F32([.75,.78,1.]))); K_=1-np.exp(-1.5*k[...,None]*F32([.045,.42,1.35])); return C_,K_
 def screen(*L):
     o=1.
     for x in L: o=o*(1-np.clip(x,0,1))
@@ -78,8 +78,8 @@ def sparks(im,q,x,y,n=90,seed=1,v=46,up=.2,life=11,spread=6.283,ang=0.,size=2.2,
 def smoke(im,q,x,y,seed,w=420,k=.35):
     if q<0: return im
     g=np.random.default_rng(seed); n=cv2.resize(g.random((10,22)).astype(F32),(W,VH),interpolation=cv2.INTER_CUBIC)*.6+cv2.resize(g.random((28,60)).astype(F32),(W,VH),interpolation=cv2.INTER_CUBIC)*.4; yy,xx=np.mgrid[0:VH,0:W].astype(F32); s=w*(.35+.09*q); a=np.exp(-(((xx-x)/s)**2+((yy-y+q*7)/(s*.9))**2))*np.clip(n*1.7-.45,0,1)*k*max(0,1-q/15.); return im*(1-a[...,None])+a[...,None]*F32((.52,.50,.50))
-def glass(t):
-    a=np.load(RD+f'G{t:03d}.npy').astype(F32); a=cv2.resize(a,(W,VH),interpolation=cv2.INTER_CUBIC); return 1-np.exp(-1.5*np.maximum(a[...,[2,1,0]],0)*1.6),np.clip(a[...,3:],0,1)
+def glass(t,k=1.):                                                           # k: exposure; green lifted a little so the pieces keep the amber of the keys
+    a=np.load(RD+f'G{t:03d}.npy').astype(F32); a=cv2.resize(a,(W,VH),interpolation=cv2.INTER_CUBIC); return 1-np.exp(-np.maximum(a[...,[2,1,0]],0)*F32((1.3,1.5,1.))*.52*k),np.clip(a[...,3:],0,1)
 KEY=lambda t,i:proj(t,(ST.SX+(-1,1)[i]*(ST.KW+ST.KG)/2,0,.32))
 def promise(t):                                                              # 48-95: the sentence lights up; both keys come on together at 72
     k=ON(t-72)*(1+.02*math.sin(t*1.3)); im=steel(t,base=mix(.35,1.,out(lin(t,47,58),2)),band=.75); C_,K_=lamps(t,words(t),k,k); im=screen(im,C_,K_); a=[x for x in (48,60,72,80) if t>=x][-1]
@@ -89,15 +89,21 @@ def aim(t):                                                                  # 1
 def bang(t):                                                                 # 120-135: two shots
     a=120 if t<128 else 128; i=0 if a==120 else 1; q=t-a
     if q==0: return hit(fire(14 if i==0 else 24),t,a,.06,5,14,.006,ex=.1)
-    fl=[0,1.9,.9,.35,.12,.04,0,0][q]; k2=(1.+.25*(rnd(t*7.7)-.5))*(.45 if q in(2,4) else 1.) if i==0 else 0.; v={1:.25,2:1.1,3:.55}.get(q,1.); im=steel(t,band=.6,flash=fl); im=screen(im,*lamps(t,ALL(v),0.,k2)); x,y=KEY(t,i); im=smoke(im,q-1,x,y,31+i); c,al=glass(t); c=c*(1+.5*fl); im=im*(1-al)+c; h=np.clip(c-.75,0,1)*al; im=im+blur(h,10,2)*.9+blur(h,50,6)*.8
+    fl=[0,1.5,.75,.33,.12,.04,0,0][q]; k2=1.+.10*(rnd(t*7.7)-.5) if i==0 else 0.; v=.6 if t==121 else 1.; im=steel(t,band=.6,flash=fl*.6); im=screen(im,*lamps(t,ALL(v),0.,k2)); x,y=KEY(t,i); im=smoke(im,q-1,x,y,31+i); c,al=glass(t,.55+.52*fl); im=im*(1-al)+c; h=np.clip(c-.72,0,1)*al; im=im+blur(h,10,2)*1.0+blur(c*al,60,6)*(.18+.12*fl)
     im=sparks(im,q-1,x,y,150,5+i,58,.25,12,size=2.6); return hit(im,t,a+1,.09,6,26,.008,cx=x,ex=.12)
 def slide(t):                                                                # 136-143: the leaves run together
-    im=screen(steel(t,band=.6),*lamps(t,ALL([1.,.9,.35,1.05,.8,1.,.6,1.][t-136]),0,0)); return hit(im,t,136,.02,4,4+(t-136)*1.6,.0,ex=0)
+    im=screen(steel(t,band=.6),*lamps(t,ALL(1.),0,0)); return hit(im,t,136,.02,4,4+(t-136)*1.6,.0,ex=0)
+def clash(im,q,x):                                                           # steel hits steel: the joint glows for four frames, sparks leave it to both sides
+    if q<4:
+        n=cv2.GaussianBlur(np.random.default_rng(77).random((VH,1)).astype(F32),(1,55),sigmaX=.1,sigmaY=9); n=(n-n.min())/(n.max()-n.min()); n=.12+1.2*n**2.2; dx=np.abs(np.arange(W,dtype=F32)-x)[None]; k=[1.,.5,.2,.07][q]
+        im=im+(np.exp(-(dx/2.6)**2)*n*1.7*k)[...,None]*F32((.80,.95,1.))+(np.exp(-dx/15)*n*.42*k)[...,None]*F32((.30,.62,1.))+(np.exp(-dx/120)*.20*k)[...,None]*F32((.35,.60,1.))
+    for g,a in ((9,0.),(10,math.pi)): im=sparks(im,q+1,x,401,85,g,66,.12,13,1.0,a,size=1.8,line=760)
+    return im
 def shut(t):                                                                 # 144-167: closed; the sentence now says the opposite; at 156 it turns red
-    q=t-144; v=([0.,0.,1.5,.15,1.3,.4,1.1]+[1.]*30)[q]; red=t>=156
-    if red: v={156:1.7,157:.25,158:1.35,159:.7}.get(t,1.05)
-    im=steel(t,base=.92*(1-.35*lin(t,154,160)),band=.65,flash=[1.5,.6,.25,.1][q] if q<4 else 0); im=screen(im,*lamps(t,ALL(v),0,0,HOT if red else COLD,.74 if red else .62)); x=proj(t,(ST.SX,0,0))[0]
-    im=sparks(im,q,x,401,170,9,40,.1,12,size=2.4,line=760); im=smoke(im,q,x,401,12,300,.25); return hit(im,t,144 if t<156 else 156,.13 if t<156 else .03,8,34 if t<156 else 6,.009 if t<156 else .003,cx=x,ex=.25 if t<156 else 0)
+    q=t-144; v=([0.,0.,1.5,.2,1.2,1.]+[1.]*30)[q]; red=t>=156
+    if red: v={156:1.7,157:.2,158:1.1,159:.36}.get(t,.52)
+    im=steel(t,base=.92*(1-.35*lin(t,154,160)),band=.65,flash=[.8,.4,.18,.07][q] if q<4 else 0); im=screen(im,*lamps(t,ALL(v),0,0,HOT if red else COLD,.74 if red else .62,(1.7,.7),2.2 if t>156 else 1.)); x=proj(t,(ST.SX,0,0))[0]
+    im=smoke(clash(im,q,x),q,x,401,12,300,.25); return hit(im,t,144 if t<156 else 156,.13 if t<156 else .03,8,34 if t<156 else 6,.009 if t<156 else .003,cx=x,ex=.25 if t<156 else 0)
 def alarm(t):                                                                # 240-251: 2028, red alarm light goes round, there is no pause key any more
     a=layer('S',t); q=t-240; bt=.5+.5*math.cos((q-3)/12*2*math.pi); y=(a[...,0]*.20+a[...,1]*(.25+1.1*bt))*.62; g=G.film(np.repeat(y[...,None],3,2),1.); g=G.finish(g,y,bloom=.6,seed=t); l=g@F32((.1,.55,.35)); im=l[...,None]*F32((.10,.08,1.))*1.15+np.clip(l-.55,0,1)[...,None]*F32((.5,.55,.2)); C_,K_=lamps(t,ALL(1.),0,0,HOT,.62); return hit(screen(im,C_),t,240,.06,6,14,.005,ex=.1)
 # ---------- film
@@ -152,13 +158,19 @@ def office(t):                                                               # 2
 def shot_(im,s,x0,y0,mode=cv2.BORDER_REFLECT): return cv2.warpAffine(im,F32([[s,0,-x0*s],[0,s,-y0*s]]),(W,VH),flags=cv2.INTER_AREA if s<1 else cv2.INTER_CUBIC,borderMode=mode)
 def switch(k,s=1.55,x=760,y=470,red=.0):
     im=shot('switch',k,s,x-960/s,y-401/s); g=im.mean(2,keepdims=True); im=im*.62+g*.38*F32((1.12,1.,.88)); return np.clip(im,0,1)**1.15*1.18*vig(.5)
-def pull(t): q=t-264; return hit(grain(switch([0,1,2,3,3,4,5,6][q]),t),t,264,.08,6,18,.006,ex=.15)
+def pull(t):                                                                 # 264-271: the contact closes at 268, a small arc; the lights start to go at 272
+    q=t-264; im=switch([0,0,1,2,4,4,5,6][q],1.45*(1+.004*q),705,430); x,y=960+(914-705)*1.45,401+(479-430)*1.45
+    if q>=4: a=[1.,.35,.7,.15][q-4]; yy,xx=np.mgrid[0:VH,0:W].astype(F32); r2=(xx-x)**2+(yy-y)**2; im=im+(np.exp(-r2/(2*11**2))*1.6+np.exp(-r2/(2*80**2))*.45)[...,None]*F32((1.,.82,.62))*a; im=sparks(im,q-4,x,y,46,12,30,.15,7,size=1.8,col=((1.,.72,.45),(1.,.95,.9)))
+    return hit(grain(im,t),t,264,.08,6,18,.006,ex=.10)
 VX,VY=1373,753                                                               # vanishing point of both corridor pictures
 @lru_cache(None)
-def rad(): yy,xx=np.mgrid[0:1536,0:2720].astype(F32); return np.maximum(np.abs(xx-VX)/1360,np.abs(yy-VY)/770)
-def corridor(n,s,lit,x=960,y=380):                                           # lit: brightness of the zones, from the far end to the near end
-    im=pic1(n); r=rad(); ed=[0,.085,.20,.45,2.]; g=np.zeros_like(r)
-    for (a,b),v in zip(zip(ed,ed[1:]),lit): g=np.maximum(g,0)+v*(1/(1+np.exp(-(r-a)/(.006+a*.03)))-1/(1+np.exp(-(r-b)/(.006+b*.03)))) if a>0 else v*(1/(1+np.exp(np.minimum((r-b)/.006,60))))
+def rad(fs,soft):                                                                 # how near every pixel of the corridor is (1/depth), and which pixels are floor
+    yy,xx=np.mgrid[0:1536,0:2720].astype(F32); dx=np.abs(xx-VX); fl=np.clip(((yy-VY)/fs-dx)/soft+.5,0,1); r=np.maximum(np.maximum(dx,(VY-yy)/1.12),1.)/1360; rf=np.maximum((yy-VY)/.57,1.)/1360; return r,rf,fl
+def corridor(n,s,lit,x=960,y=380):                                           # lit: brightness of the zones, from the far end to the near end; light spills a little into the next zone, the floor mirrors lamps that hang further away
+    im=pic1(n); r,rf,fl=rad(*((.57,14) if '2026' in n else (.90,70))); ed=[0,.085,.20,.45,9.]; u=np.linspace(.0005,2.4,4096,dtype=F32); L=np.zeros_like(u); P=L*0
+    for (a,b),v in zip(zip(ed,ed[1:]),lit):
+        on=1/(1+np.exp(np.clip((u-b)/(.004+b*.025),-60,60))); on=on-(1/(1+np.exp(np.clip((u-a)/(.004+a*.025),-60,60))) if a>0 else 0); sp=np.where(u<a,.42*np.exp(-np.clip(a/u-1,0,50)/.20),0)+np.where(u>b,.42*np.exp(-np.clip(1-b/u,0,1)/.13),0); L=L+on*v; P=np.maximum(P,sp*v)
+    L=np.maximum(L,P); f=lambda r:np.interp(r,u,L).astype(F32); g=f(r)*(1-fl)+(f(rf)*.30+f(rf*.27)*.70)*fl
     return shot_(im*g[...,None],s,VX-x/s,VY-y/s)
 def lightsout(t):                                                            # 272-287: the rows go dark from the far end towards us
     q=t-272; k=q//4; r=q%4; f=lambda i:1. if i>k else ([1.6,.30,.8,.0][r] if i==k else 0.); im=corridor('机房_2026.jpg',.78*(1+.006*q),[f(i) for i in range(4)])*1.45; return hit(grain(im,t),t,272+4*k,.03,4,8,.003,ex=0)
@@ -166,7 +178,7 @@ SK=[(504,1027),(778,1027)]
 def eyes(t):                                                                 # 288-335: black; one red point; the skull comes out of the dark
     q=t-288; s=1.12*(1+.0032*q); u=q/47*7.; k=min(6,int(u)); f=u-k; DX=[0,2,4,5,6,8,10,16]; mv=lambda i:cv2.warpAffine(src('skull',i),F32([[1,0,-DX[i]],[0,1,0]]),(1920,1080),borderMode=cv2.BORDER_CONSTANT); im=mv(k)*(1-f)+mv(k+1)*f
     r=np.clip((im[...,2]-np.maximum(im[...,0],im[...,1])*1.05)*2.4,0,1); r=cv2.GaussianBlur(r,(0,0),2.); met=im*(1-r[...,None]); on1=0 if q<10 else [1.3,.2,1.1,.5][q-10] if q<14 else 1.; on2=0 if q<22 else [1.3,.15,1.2,.5][q-22] if q<26 else 1.; gx=np.where(np.arange(1920)[None]<965,on1,on2).astype(F32)[...,None]
-    rise=lin(q,25,46)**1.6; o=im*r[...,None]*gx*1.5+met*rise*1.12; o=shot_(o,s,962-960/s,470-392/s,cv2.BORDER_CONSTANT); rr=np.clip(o[...,2]-np.maximum(o[...,0],o[...,1]),0,1)[...,None]*F32((.08,.06,1.)); o=o+blur(rr,16,3)*1.0+blur(rr,70,8)*1.3; return grain(o,t,.008)
+    rise=lin(q,25,46)**1.6; red=im[...,2:3]*F32((.09,.07,1.))*(1-rise)+im*rise; o=red*r[...,None]*gx*1.5+met*rise*1.12; o=shot_(o,s,962-960/s,470-392/s,cv2.BORDER_CONSTANT); rr=np.clip(o[...,2]-np.maximum(o[...,0],o[...,1]),0,1)[...,None]*F32((.08,.06,1.)); o=o+blur(rr,16,3)*1.0+blur(rr,70,8)*1.3; return grain(o,t,.008)
 EY=[(756,460),(1167,460)]
 @lru_cache(None)
 def bigstop():                                                               # the character, as tall as the picture
@@ -180,7 +192,7 @@ def pieces():                                                                # o
         n,L,S,_=cv2.connectedComponentsWithStats(c.astype(np.uint8))
         for j in range(1,n):
             if S[j,4]<120: continue
-            x0,y0,w,h=S[j,:4]; x0,y0,x1,y1=max(0,x0-3),max(0,y0-3),min(W,x0+w+3),min(VH,y0+h+3); mm=(L[y0:y1,x0:x1]==j).astype(F32); ys,xs=np.where(mm>0); ce=np.array([xs.mean()+x0,ys.mean()+y0]); d=ce-ip; q=np.linalg.norm(d)+1; o.append(dict(b=(y0,y1,x0,x1),m=mm,e=mm-cv2.erode(mm,np.ones((3,3))),c=ce,d=d/q,v=16+5200/(q+130)*(.6+.8*g.random()),w=(g.random()-.5)*.16,z=.02+.16*g.random()**2.2,g=g.random(),f=g.random()*2-1))
+            x0,y0,w,h=S[j,:4]; x0,y0,x1,y1=max(0,x0-7),max(0,y0-7),min(W,x0+w+7),min(VH,y0+h+7); mm=(L[y0:y1,x0:x1]==j).astype(F32); ys,xs=np.where(mm>0); sm=cv2.GaussianBlur(mm,(0,0),1.8); mm,inn=np.clip((sm-.5)*2.4+.5,0,1),np.clip((sm-.80)*3.4+.5,0,1); ce=np.array([xs.mean()+x0,ys.mean()+y0]); d=ce-ip; q=np.linalg.norm(d)+1; o.append(dict(b=(y0,y1,x0,x1),m=mm,e=np.clip(mm-inn,0,1),c=ce,d=d/q,v=16+5200/(q+130)*(.6+.8*g.random()),w=(g.random()-.5)*.16,z=.02+.16*g.random()**2.2,g=g.random(),f=g.random()*2-1))
     return sorted(o,key=lambda s:s['z'])
 def smash(top,back,p):                                                       # slabs with a real edge: the side facing the middle of the picture is visible, the back is nearer to the vanishing point
     im=back*mix(.35,1.,lin(p,0,5)); P=[]
@@ -207,7 +219,7 @@ def stop(t):                                                                 # 3
     if t<348: return hit(stopframe(t),t,336,.20,7,30,.010,ex=.4)
     q=t-348; im=smash(stopframe(347),walk(t),[.4,2.2,3.6,4.7,5.6,6.5,7.5,8.7,10.1,11.7,13.5,15.5][q]); return hit(sparks(im,q,985,430,120,77,52,.2,10,size=2.4,col=((.3,.3,1.),(.9,.9,1.))),t,348,.10,8,30,.009,ex=.3)
 def again(t):                                                                # 360-367: the switch again, three times, nothing
-    q=t-360; j,k=((0,[0,2,4]),(1,[1,3,5]),(2,[2,5]))[0 if q<3 else 1 if q<6 else 2]; r=q-j*3; return hit(grain(switch(k[r],1.75+.45*j,770+70*j,490+12*j)*.80,t),t,360+j*3,.08,3,22,.007,ex=0)
+    q=t-360; j,k=((0,[0,2,4]),(1,[0,2,4]),(2,[1,4]))[0 if q<3 else 1 if q<6 else 2]; r=q-j*3; return hit(grain(switch(k[r],1.60+.42*j,745+75*j,440+18*j)*.80,t),t,360+j*3,.08,3,22,.007,ex=0)
 def liquid(t): q=t-368; s=1.0+.010*q; return hit(np.clip(shot('t1000_sr1920',3+q,s,960-960/s,0)*.96,0,1.2),t,368,.07,5,14,.005,ex=.05)
 def lightson(t):                                                             # 376-383: the lights come back by themselves; the corridor is full
     q=t-376; f=lambda i:0. if q<i*2 else [1.7,.8][q-i*2] if q-i*2<2 else 1.; im=corridor('机房_2029.jpg',.76*(1+.008*q),[f(i) for i in range(4)])*1.25; return hit(grain(im,t),t,376,.05,5,12,.004,ex=0)

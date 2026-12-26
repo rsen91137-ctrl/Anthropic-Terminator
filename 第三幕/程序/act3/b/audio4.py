@@ -51,7 +51,7 @@ shot(120,1.15);glass(121,120,.9,1.);shot(128,1.2);glass(129,120,.9,1.);hum(121,7
 d=8/24;t=t_(d);a((np.sign(np.sin(2*np.pi*np.cumsum(44+46*t/d)/SR))*.30+bp(ns(d),60,1400)*1.1)*(.35+.65*(t/d)**1.4)*.42,136,wet=.35);whoosh(136,8/24,.55,150,5000,2.6)     # steel on steel
 # ---- bar 4  shut: the sentence now says the opposite
 a(boom(2.2,120,22,1.8),144,1.35);a(clang(2.2,.9,2.4,.42),144,1.2,wet=.9);a(bp(ns(.6),40,700)*np.exp(-t_(.6)*6)*1.0,144,wet=.5)
-for f,g in ((146,1.1),(148,.8),(150,.7)): zap(f,g)
+for f,g in ((146,1.1),(148,.8)): zap(f,g)
 hum(146,10,1.2);zap(156,1.2);zap(158,.8);d=12/24;t=t_(d);a((np.sign(np.sin(2*np.pi*50*t))*.4+np.sin(2*np.pi*75*t)+.4*np.sin(2*np.pi*106*t))*env(d,.004,.03)*.15,156,wet=.2)
 # ---- bars 4-5  one generation per hit
 def gen(f,n,q=1250): thud(f,.55,.75);tone(f+.4,q,.05,.16);tone(f+1.7,q*1.5,.05,.14);a(clang(.6,1.5,.16,1.6),f+n*.5,.5,wet=.15)
@@ -63,7 +63,7 @@ whoosh(217,15/24,.62,300,9000,2.4);thud(232,1.25,.45);a(bp(ns(.12),1500,12000)*n
 # ---- bar 6  2028: alarm, a hand, the switch, the lights go one row after another
 d=1.;t=t_(d);sw=np.sin(2*np.pi*np.cumsum(430+190*np.sin(2*np.pi*2*t-np.pi/2))/SR);a(np.tanh(sw*2.2)*env(d,.03,.03)*.105,240,wet=.35);thud(240,1.,.5);thud(252,.7,.6)
 d=30/24;t=t_(d);a((np.sin(2*np.pi*100*t)+.5*np.sin(2*np.pi*200*t)+.2*np.sin(2*np.pi*400*t))*env(d,.05,.05)*.05,240)
-clunk(264,1.35);a(clang(1.2,1.4,.2,1.3),266.5,.8,wet=.3)
+clunk(264,1.35);a(clang(1.3,1.5,.2,1.25),268,.9,wet=.3);zap(268,1.1);zap(270,.6)
 for i,f in enumerate((272,276,280,284)): clunk(f,1.15-.17*i)
 d=16/24;t=t_(d);a((np.sin(2*np.pi*np.cumsum(120*np.exp(-t*2.3))/SR)+.5*np.sin(2*np.pi*np.cumsum(240*np.exp(-t*2.3))/SR))*(1-t/d)**.8*.22,272,wet=.2)
 # ---- bar 7  nothing. then it wakes up
