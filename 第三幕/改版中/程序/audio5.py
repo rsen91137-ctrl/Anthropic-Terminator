@@ -75,6 +75,7 @@ weld(168,8,1.2);motor(176,8/24,90,.8);d=8/24;t=t_(d);a((np.sign(np.sin(2*np.pi*n
 thud(216,.8,.6);weld(217,7,.8)
 for i in range(30): f=216+16*(i/30)**.92;tone(f,1300+48*i,.028,.17,(-.4,.4)[i%2])
 whoosh(217,15/24,.62,300,9000,2.4);thud(232,1.25,.45);a(bp(ns(.12),1500,12000)*np.exp(-t_(.12)*30)*.45,232);tone(232,2000,.22,.12);motor(232,8/24,140,.6)
+d=9/24;t=t_(d);p=2*np.pi*np.cumsum(46+36*(1-np.exp(-t*13)))/SR;a(np.tanh(1.7*(np.sin(p)+.55*np.sin(2.01*p)+.30*np.sign(np.sin(3*p))))*env(d,.004,.06)*.26,232,wet=.2)   # the star, the number and the eyes turn red: a low switch-on
 # ---- bar 6  2028: the spot is on a forehead; the man who built it takes an axe to it; a hand, the switch, the lights go one row after another
 thud(240,1.,.5);beam(240,12,1.8);tone(240.5,2350,.05,.16)
 for f,g in ((243,1.),(245.2,.7),(249,1.1),(251.2,.8)): a(boom(.9*g,72,40,.22),f,.8)

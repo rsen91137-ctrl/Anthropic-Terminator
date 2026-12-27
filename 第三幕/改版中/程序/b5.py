@@ -59,6 +59,7 @@ def pic5(t):
     if 123<=t<128: return broken(t)
     if 128<=t<144: return nothing(t)
     if 144<=t<168: return headline(t)
+    if 168<=t<240: from count5 import count5; return count5(t)
     if 240<=t<252: return brow(t)
     if 252<=t<264: return axe(t)
     if 336<=t<360: return door(t)
