@@ -286,7 +286,7 @@ def full(t,note=False):
 @lru_cache(64)
 def tag(s): return mask(lambda d:d.text((198,TY),s,font=font('M',50),fill=255,anchor='mm'))
 @lru_cache(4)
-def cnt_(s): return mask(lambda d:(d.text((1800,TY),s,font=font('M',50),fill=255,anchor='rm'),d.text((1800-font('M',50).getlength(s)-26,TY+1),'仓库',font=font('S',34),fill=255,anchor='rm')))
+def cnt_(s): return mask(lambda d:(d.text((1800,TY),s,font=font('M',50),fill=255,anchor='rm'),d.text((1800-font('M',50).getlength(s)-24,TY+3),'REPOS',font=font('M',27),fill=255,anchor='rm')))
 @lru_cache(4)
 def line_(k): return mask(lambda d:d.text((960,996),'内部研究模型，没有这些限制。',font=font('S',54),fill=255,anchor='mm') if k==0 else put(d,960,1048,'Anthropic，2026.12.18','s',28,'m'))
 SRCCOL={'原片':RED,'自制':(.36,.86,.45),'合成':(1,.80,.35),'档案':(1,1,1),'黑场':(.66,.65,.62)}

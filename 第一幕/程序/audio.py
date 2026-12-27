@@ -58,8 +58,20 @@ pre=(DR.out()+SF.out())[:, :60*FR];rv=pre[:,::-1];idx=np.arange(0,rv.shape[1]-1,
 d=36/24;t=t_(d);fq=1500+700*np.sin(2*np.pi*5.3*t)+420*np.sign(np.sin(2*np.pi*19*t));sq=bp(np.sin(2*np.pi*np.cumsum(fq)/SR)+.8*ns(d)*.5,900,5200)*env(d,.02,.01)*(.65+.35*np.sign(np.sin(2*np.pi*31*t)));SF.add(sq*.13,60,wet=.05)
 for f in (60,72,80,88): SF.add(clang(.8,1.4,.25,1.9),f,.55,wet=.08);SF.add(boom(.7,160,60,.2),f,.5)
 SF.add(boom(1.,120,30,.35),96,.9)
-for f in (106,118,130):                                                                                            # heart
-    SF.add(bp(boom(1.,74,44,.22),None,170),f,.42);SF.add(bp(boom(1.,66,40,.20),None,150),f+3.6,.30)
+# 0:04:00 black, three rows: the red name flies in and stops dead, light runs over the steel, the question comes on, the sign loses its power
+d=8/24;t=t_(d);x=ns(d);y=np.zeros_like(x);B=8
+for i in range(B):                                                                                                 # coming closer: noise that opens up, louder and louder
+    a=int(i*len(x)/B);e=int(min(len(x),(i+1.3)*len(x)/B));y[a:e]+=bp(x[a:e],90,420*2**(i*.52))*np.minimum(1,np.minimum(np.arange(e-a)/300,(e-a-np.arange(e-a))/300))
+SF.add(y*(t/d)**2.2*.62,98,wet=.12)
+SF.add(boom(1.6,120,27,1.3),106,1.05);SF.add(clang(1.2,.75,1.6,.5),106,.55,wet=.5)
+d=1.2;t=t_(d);x=bp(ns(d),3200,14000)*np.minimum(1,t/.10)*np.exp(-np.maximum(0,t-.10)*13)*.22                      # light over steel: a long bright ring
+for f,a,k in ((2310,.24,4.),(3470,.22,5.),(4985,.17,6.5),(7240,.11,9.)): x+=a*np.sin(2*np.pi*f*t+rng.random()*6)*np.minimum(1,t/.05)*np.exp(-t*k)*.24
+SF.add(np.stack([x*np.linspace(1.1,.3,len(x)),x*np.linspace(.5,1.1,len(x))]),113,.55,wet=.5)
+def bzz(f,d,g):                                                                                                    # bad contact: mains buzz, cut up
+    t=t_(d);n=len(t);cut=np.repeat(rng.random(n//600+1)>.38,600)[:n];SF.add(bp(np.sign(np.sin(2*np.pi*100*t))*(.6+.4*rng.random(n))+.5*ns(d)[:n],1400,8500)*cut*env(d,.002,.02)*g,f,wet=.12)
+SF.add(boom(.8,86,38,.45),121,.62)
+for f,d,g in ((121,3/24,.10),(129,4/24,.14),(136,3/24,.14),(142,2/24,.10)): bzz(f,d,g)
+d=.9;t=t_(d);SF.add((np.sin(2*np.pi*np.cumsum(38+150*np.exp(-t*4.2))/SR)+.35*np.sign(np.sin(2*np.pi*np.cumsum(30+70*np.exp(-t*4.2))/SR)))*np.exp(-t*3.4)*.30,136,wet=.25)      # power goes
 d=13/24;t=t_(d);SF.add(bp(ns(d),900,9500)*(t/d)**3.2*.42,131,wet=.1)                                                 # reverse cymbal into 0:06:00
 SF.add(boom(1.2,90,30,1.1),144,.9);SF.add(clang(1.,1.,1.6,.75),144,.5,wet=.5)
 d=1.;t=t_(d);SF.add(bp(ns(d),120,700)*env(d,.1,.3)*.05,144)                                                           # city air

@@ -24,7 +24,7 @@ function state(f){
   else if(f<60){s.sA=1+.12*dec(f,48,6);s.ca=.0070*dec(f,48,6,1);shake(s,f,48,20,10);if(f>=49)s.dirt=(f-49)/24*1.25;s.expo=.55*dec(f,48,4);lab=L('电影','踩碎','碰到的那一帧停 2 帧，再炸开')}
   else if(f<72){s.rewind=1;s.ca=.004;big=['roll',f];lab=L('电影','同一镜倒着放','倒带：横条、去色、错位')}
   else if(f<96){s.rewind=1;s.ca=.004;big=['roll',f];const a=72+8*Math.floor((f-72)/8);s.sA=1+.05*dec(f,a,5);shake(s,f,a,7,4);lab=L('电影','三个战争镜头倒放','每一记鼓退一年')}
-  else if(f<144){A=null;s.vig=0;s.grain=.010;big=['black',f];lab=L('黑场','只剩数字','抽空：配乐停 2 秒，下一记才够重')}
+  else if(f<144){A='t';s.vig=0;s.grain=.010;big=['black',f];lab=f<113?L('黑场','第一排：1984 年片名的红字',f<106?'从远处匀速冲过来，越近越快':'急停，抖 5 帧'):f<121?L('黑场','第二排：JUDGMENT DAY 的钢字','一道光从左扫到右，6 帧，边角闪几颗星'):f<129?L('黑场','第三排：小字反问','大字暗一档，把眼睛让给小字；小字自己不闪'):L('黑场',f<136?'“谁”变红':'招牌断电，只剩反斜杠亮着',f<136?'大字跳一下，像灯管接触不良':'反斜杠就是那只红眼')}
   else if(f<168){s.sA=1+.13*dec(f,144,9);s.ca=.005*dec(f,144,6,1);shake(s,f,144,14,8);s.expo=.35*dec(f,144,6);s.vig=.45;tag=2026;lab=L('现实','旧金山','砸进来：113% 弹回 100%')}
   else if(f<192){tag=2029;if(f<182){B='b';s.ring=mix(.0,1.22,out(lin(f,167,181),1.45));s.sB=1+.10*(1-out(lin(f,168,182)));s.sA=1+.05*lin(f,168,181)}else B=null;
     s.boom=.40*dec(f,168,6)+.34*dec(f,176,7);shake(s,f,168,22,14);shake(s,f,176,12,7);
@@ -70,17 +70,16 @@ function overlay(f,st,clean){const c=X;c.clearRect(0,0,W,H);const b=st.big;
   if(b==='cap'){const n=Math.min(22,Math.floor(f*1.7)+3);c.save();c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=18;txt(c,'LOS ANGELES 2029 A.D.'.slice(0,n),960,872,46,CRM,{f:'Mich',w:400,al:'center',ls:3});c.restore()}
   if(b&&b[0]==='roll'){const Y=f<72?[2029,2029,1]:f<80?[2029,2028,lin(f,71,75)]:f<88?[2028,2027,lin(f,79,83)]:[2027,2026,lin(f,87,91)],j=(rnd(f*2.3)-.5)*10,a=f<66?lin(f,59,62):1;c.save();c.globalAlpha=a;
     for(const [dx,col,al] of [[-7,'#ff3030',.65],[7,'#30d0ff',.55]]){c.save();c.globalAlpha=al*a;c.globalCompositeOperation='lighter';roll(c,Y[0]%10,Y[1]%10,Y[2],960+dx+j,540,220,col,-1);c.restore()}c.shadowColor='rgba(0,0,0,.65)';c.shadowBlur=40;roll(c,Y[0]%10,Y[1]%10,Y[2],960+j,540,220,'#ffffff',-1);c.restore()}
-  if(b&&b[0]==='black'){const m=io(lin(f,131,142)),px=mix(220,50,m),x=mix(960,198,m),y=mix(500,TY,m);num(c,'2026',x,y,px,'#fff');const a=lin(f,106,112)*(1-lin(f,127,131));if(a>0)txt(c,'离电影里的 2029，还有 3 年',960,705,58,'#d8d5cd',{al:'center',a,ls:4})}
   if(b&&b[0]==='lock'){const f0=b[1],lk=out((f0-279)/4),z=mix(1.8,1,lk),cx=828,cy=492,w=140*z,h=212*z;c.save();c.globalAlpha=cl((f0-279)/2);for(const [col,lw] of [['rgba(20,0,2,.85)',15],['#fff',7]]){c.strokeStyle=col;c.lineWidth=lw;for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){c.beginPath();c.moveTo(cx+sx*w,cy+sy*(h-62));c.lineTo(cx+sx*w,cy+sy*h);c.lineTo(cx+sx*(w-62),cy+sy*h);c.stroke()}}
     if(f0>=282){const s='TARGET ACQUIRED'.slice(0,(f0-281)*5);c.font=font(38,'Mich',400);c.letterSpacing='2px';const tw=c.measureText('TARGET ACQUIRED').width+36,lx=cx-w-4,ly=cy+h+22;c.fillStyle='rgba(14,0,2,.92)';c.fillRect(lx,ly,tw,62);txt(c,s,lx+18,ly+45,38,'#fff',{f:'Mich',w:400,ls:2})}c.restore()}
   if(b&&b[0]==='yr')roll(c,b[1],b[2],b[3],960,540,270,'#ffffff',b[4]);
   if(b&&b[0]==='red'){roll(c,6,7,lin(f,367,371),960,540,270,'#fff4ee',1)}
   if(clean!=='nobars'){c.fillStyle='#000';c.fillRect(0,0,W,BAR);c.fillRect(0,H-BAR,W,BAR)}
-  if(b&&b[0]==='black'&&f>=136){const m=io(lin(f,131,142));num(c,'2026',mix(960,198,m),mix(500,TY,m),mix(220,50,m),'#fff')}
+  if(b&&b[0]==='black'){const m=out(lin(f,95,104),2.6);num(c,'2026',mix(960,198,m),mix(540,TY,m),mix(220,50,m),'#fff')}
   if(st.tag){const t=st.tag,k=LASTTAG(f),dx=k<3?(rnd(f*7)-.5)*26:0,col=t===2029?RED:'#ffffff';if(k<3){num(c,String(t),198+dx,TY,50,'#30d0ff',{a:.6});num(c,String(t),198-dx,TY,50,'#ff3030',{a:.6})}num(c,String(t),198+dx*.3,TY,50,col)}
   if(clean==='note'){const s=Math.floor(f/24),fr=f%24;txt(c,`0:${String(s).padStart(2,'0')}:${String(fr).padStart(2,'0')}`,96,88,40,'#fff',{f:'Plex',w:700});
-    const mute=f>=96&&f<144||f>=376;txt(c,f<48?'铺底':mute?'配乐断开':'Main Title',330,87,30,mute?RED:'#a9a69d');
-    const bar=f%48,ws=[12,12,8,8,8];let x=1240;for(let i=0;i<5;i++){const on=!mute&&f>=48&&bar>=ACC[i],age=bar-ACC[i],w=ws[i]*11.2-8;c.fillStyle=on?(age<3?'#fff':age<ws[i]?RED:'#7a2a20'):'#2c2a28';const hh=age>=0&&age<3&&on?40:26;c.fillRect(x,74-hh/2,w,hh);x+=ws[i]*11.2}
+    const mute=f>=376,blk6=f>=96&&f<144;txt(c,mute?'全静':f<96?'Main Title 前奏':blk6?'Main Title 六下金属声':'Main Title 主旋律',330,87,30,mute?RED:'#a9a69d');
+    const bar=f%48,ws=[12,12,8,8,8];let x=1240;for(let i=0;i<5;i++){const on=!mute&&!blk6&&f>=48&&bar>=ACC[i],age=bar-ACC[i],w=ws[i]*11.2-8;c.fillStyle=on?(age<3?'#fff':age<ws[i]?RED:'#7a2a20'):'#2c2a28';const hh=age>=0&&age<3&&on?40:26;c.fillRect(x,74-hh/2,w,hh);x+=ws[i]*11.2}
     const l=st.lab;if(l){const col=l.who==='电影'?RED:l.who==='现实'?'#fff':'#a9a69d',x0=400;const who=['黑场','红场','黑'].includes(l.who)?l.who:l.who==='合在一起'?'合成 · '+srcOf(f):l.who+' · '+srcOf(f);txt(c,who,x0,H-80,34,col);c.font=font(34);const w=c.measureText(who).width;txt(c,l.what,x0+w+26,H-80,34,'#f2efe6');txt(c,l.fx,x0,H-32,30,'#a9a69d')}}
   up(tX,c.canvas)}
 const TAGCH=[144,168,192,216,240,264,288,300,312,320];const LASTTAG=f=>{let k=99;for(const a of TAGCH)if(f>=a)k=f-a;return k};
@@ -105,5 +104,6 @@ window.fx=async(name,i)=>{await paint(FX[name].f(i),i,'nobars');return cv.toData
 window.stills=()=>{const o={},c=X,go=(n,fn)=>{c.clearRect(0,0,W,H);fn();o[n]=c.canvas.toDataURL('image/png')};
   for(const y of [2026,2027,2028,2029])go('tag'+y,()=>num(c,String(y),198,TY,50,y===2026?'#ffffff':RED));
   go('bars',()=>{c.fillStyle='#000';c.fillRect(0,0,W,BAR);c.fillRect(0,H-BAR,W,BAR)});
-  const card=m=>()=>{c.fillStyle='#000';c.fillRect(0,0,W,H);const L=[['非商业讽刺作品，剧情为虚构',54,900,'#f2efe6'],['含《终结者 2》官方预告片与花絮片段，版权归原权利人所有',38,500,'#c9c5bb'],...(m?[['配乐：Brad Fiedel《Terminator 2: Main Title》，版权归原权利人所有',38,500,'#c9c5bb']]:[]),['部分画面由 AI 生成，与 Anthropic 及《终结者》版权方无关',38,500,'#c9c5bb']];
-    const h=L.length*70+18;let y=540-h/2+52;L.forEach(([s,p,w,col],i)=>{txt(c,s,960,y,p,col,{al:'center',w,ls:1});y+=i?70:92})};go('card',card(0));go('card_music',card(1));return o};
+  const card=m=>()=>{c.fillStyle='#000';c.fillRect(0,0,W,H);const L=[['NON-COMMERCIAL SATIRE. THE STORY IS FICTION.',32,0,'#f2efe6','Mich',0],['Contains excerpts from official Terminator trailers and featurettes. All rights belong to their owners.',25,500,'#c9c5bb','Plex',66],['Some images are AI-generated. Not affiliated with or endorsed by Anthropic or the Terminator rights holders.',25,500,'#c9c5bb','Plex',46],...(m?[['Music: Brad Fiedel, "Main Title", Terminator 2: Judgment Day',25,500,'#c9c5bb','Plex',46]]:[]),
+    ['非商业讽刺作品，剧情为虚构',32,900,'#d8d5cd','SC',96],['含《终结者》系列官方预告片与花絮片段，版权归原权利人所有',28,500,'#a9a69d','SC',54],['部分画面由 AI 生成，与 Anthropic 及《终结者》版权方无关',28,500,'#a9a69d','SC',46],...(m?[['配乐：Brad Fiedel《Main Title》，出自《终结者 2》',28,500,'#a9a69d','SC',46]]:[])];
+    let y=548-L.reduce((q,l)=>q+l[5],0)/2;for(const [s,p,w,col,f,g] of L){y+=g;txt(c,s,960,y,p,col,{al:'center',w:w||400,ls:f==='Mich'?2:0,f})}};go('card',card(0));go('card_music',card(1));return o};

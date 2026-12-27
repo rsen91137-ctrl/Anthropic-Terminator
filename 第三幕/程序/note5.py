@@ -1,5 +1,5 @@
 # the finished frames with timecode, beat blocks and shot names in the black bars
-import sys; from b4 import *; from shots4 import SH,MUS; from b2 import SRCCOL,wid
+import sys; from b4 import *; from shots5 import SH,MUS; from b2 import SRCCOL,wid; SRCCOL=dict(SRCCOL,真文件=(1,1,1))
 def notes(im,t):                                                             # t<0: the last second of act two, to show the join
     g=t+816; a=[x for x in SH if x[0]<=t][-1] if t>=0 else (0,0,'黑场' if t>=-8 else '自制','第二幕最后 1 秒','从这里接上'); mu=[x for x in MUS if x[0]<=t][-1] if t>=0 else (0,'全静' if t>=-8 else '第二幕',1)
     a=tuple(x.replace('“','「').replace('”','」') if isinstance(x,str) else x for x in a)
