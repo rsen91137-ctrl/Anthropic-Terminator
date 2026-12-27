@@ -120,8 +120,9 @@ def words(t):
 def dot(t):                                                                  # one red point: out of the eye socket, into the backslash; later it is the dot of the question mark, moves to the middle, speaks, and goes out
     if t<384: p=inn(lin(t,306,336),2.2); x,y=mix(EYE[0],XA[7],p),mix(EYE[1],401,p)-70*math.sin(math.pi*p); r=mix(20,9,p); a=lin(t,299,302)*(1-lin(t,335,339))
     else: p=io(lin(t,408,424)); z=1+.00055*(min(t,408)-336); x,y=mix(960+(DOT[0]-960)*z,960,p),mix(401+(DOT[1]-401)*z,401,p); r=mix(11,13,p); a=1-lin(t,443,447)
-    v=float(ENV[min(t,455)]) if t>=408 else 0; b=.62+1.5*v if t>=408 else .8; r=r*(1+.55*v); yy,xx=np.mgrid[0:VH,0:W].astype(F32); d=np.hypot(xx-x,yy-y)
-    k=np.clip(r+.5-d,0,1)*a; return k[...,None]*F32((.10,.13,1.))+(np.exp(-(d/(r*1.1))**2)*.35*a)[...,None]*F32((.35,.40,.55))+(np.exp(-(d/(r*3.2))**2)*.60+np.exp(-(d/(r*11))**2)*.24*b)[...,None]*F32((.03,.04,1.))*a*b
+    v=float(ENV[min(t,455)]) if t>=408 else 0; b=.62+.95*v if t>=408 else .8; r=r*(1+.38*v); yy,xx=np.mgrid[0:VH,0:W].astype(F32); d=np.hypot(xx-x,yy-y)
+    k=np.clip(r+.5-d,0,1)*a; q=(np.exp(-(d/(r*1.7))**2)*.75+np.exp(-(d/(r*3.4))**2)*.42+np.exp(-(d/(r*10))**2)*.22)*b; q=(1-np.exp(-1.15*q))*a      # the glow bends over instead of clipping, so it never turns into a flat disc
+    return k[...,None]*F32((.10+.42*v,.13+.46*v,1.))+(np.exp(-(d/(r*1.1))**2)*(.30+.25*v)*a)[...,None]*F32((.35,.40,.55))+q[...,None]*F32((.03,.04,1.))
 RW=[(1626,10,-4.6),(1512,5,-2.2),(1055,8,-9),(498,8,-7),(141,5,-7)]             # film frame it starts from, how many frames here, step: the cloud sinks back, the rockets go back into the ground, 800 counts down, the gun is lowered and the book is whole again, the sign burns again
 def rewind(t):
     a=0
